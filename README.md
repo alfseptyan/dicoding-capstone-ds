@@ -192,3 +192,161 @@ Perintah di atas akan:
 2. Menghasilkan dataset bersih siap pakai di `data/processed/` dan mengelompokkannya ke dalam 5 folder modul di `data/modules/kode_A_*` s.d. `kode_E_*`.
 3. Menjalankan *Data Quality Verification Gate* (`assert` konsistensi finansial & *anti-leakage chronological/stratified split*).
 4. Menyimpan laporan evaluasi JSON di `data/processed/ds_evaluation_summary.json`.
+
+## Keseimbangan kelas pada modul D dan E
+
+Jumlah latih dan uji berikut dihitung dari pembagian yang dipakai oleh skrip pelatihan. Regresi logistik memakai `class_weight="balanced"` agar kesalahan pada kelas kecil mendapat bobot yang lebih besar. Data uji mempertahankan distribusi aslinya.
+
+| Model / kelas | Latih | Uji | Presisi | Recall | F1 |
+|---|---:|---:|---:|---:|---:|
+| Intent DS · info_resto | 82 | 21 | 1,000 | 1,000 | 1,000 |
+| Intent DS · keluhan | 83 | 20 | 1,000 | 1,000 | 1,000 |
+| Intent DS · lainnya | 55 | 14 | 1,000 | 1,000 | 1,000 |
+| Intent DS · pemesanan | 118 | 30 | 1,000 | 1,000 | 1,000 |
+| Intent DS · tanya_menu | 98 | 25 | 1,000 | 1,000 | 1,000 |
+| Sentimen M6 · negatif | 2.313 | 50 | 0,941 | 0,960 | 0,950 |
+| Sentimen M6 · positif | 3.442 | 50 | 0,959 | 0,940 | 0,949 |
+
+Pada 110 kalimat uji sintetis, model intent DS lima kelas mengklasifikasikan semua contoh dengan benar. Router aplikasi menggunakan model enam kelas yang dievaluasi terpisah. [Hasil router](https://github.com/luthfiabdllh/dicoding-capstone-ai#evaluasi-router-intent-dan-guardrail).
+
+Untuk M6 skema B, korpus sintetis menyumbang 1.952 negatif dan 2.048 positif. Ulasan rating 1–2 menambah 361 negatif dan rating 4–5 menambah 1.394 positif. Sebanyak 245 ulasan bintang tiga dikeluarkan dari pelatihan berlabel. Evaluasi menggunakan 100 komentar independen. Model mengenali 48 dari 50 negatif dan 47 dari 50 positif. Pemeriksaan ulang artefak versi scikit-learn 1.8.0 menggunakan 1.9.1 menghasilkan peringatan kompatibilitas. [Skrip pelatihan M6](scripts/train_and_export_models.py) · [Data uji intent](data/processed/intent_test.csv) · [Data uji sentimen](data/modules/kode_E_analisis_sentimen_ulasan/reviews_independent_handwritten_test_100.csv).
+
+### Atribusi sumber proyek
+
+| Sumber | Fungsi | Ketentuan penggunaan dalam proyek |
+|---|---|---|
+| [Katalog Banyu Bening](https://restobanyubening.com/) | Menu, harga dan nama produk untuk katalog serta konteks chatbot | Cantumkan asal. Izin redistribusi aset mitra belum tercatat. |
+| [Bahan dan resep](data/raw/bahan_resep_banyu_bening.xlsx) | BOM, satuan, estimasi HPP dan kebutuhan bahan | Turunan katalog dan takaran tim. Gunakan sebagai estimasi studi kasus. |
+| [Transaksi dan waktu pesanan](data/raw) | Forecast dan keranjang rekomendasi | Data simulasi dengan seed. Tidak mewakili omzet aktual. |
+| [Ulasan sintetis dan uji tulisan tangan](data/modules/kode_E_analisis_sentimen_ulasan) | Latih dan evaluasi sentimen | Data evaluasi internal. Laporkan set independen terpisah. |
+| [Korpus intent DS](data/modules/kode_D_klasifikasi_intent_chatbot) dan [korpus intent AI](https://github.com/luthfiabdllh/dicoding-capstone-ai/tree/main/data/intent) | Latih dan evaluasi klasifikasi pesan | Korpus sintetis, parafrase dan contoh tim. Set uji AI memakai label draf. |
+| [Data olahan A–E](data/modules) | Deret waktu, pasangan menu, konteks RAG, label dan prediksi | Produk turunan mengikuti batas sumber asal. [Kamus data](docs/DATA_DICTIONARY.md). |
+| [API NestJS](https://github.com/d-arsya/dicoding-capstone-backend) dan [FastAPI tim](https://github.com/luthfiabdllh/dicoding-capstone-ai) | Katalog tenant, pesanan, rekomendasi dan inferensi | Akses sesuai peran, tenant dan token layanan. |
+| [Groq](https://console.groq.com/docs/legal), [Gemini](https://ai.google.dev/gemini-api/terms), [DeepSeek](https://api-docs.deepseek.com/) | Penyedia yang didukung chatbot dan evaluasi | Berlaku ketentuan, kuota dan tarif masing-masing penyedia. Uji router lokal menggunakan agen tiruan. |
+
+Dependensi langsung frontend dan backend di bawah memakai metadata paket yang terpasang. Tautan paket memuat sumber dan berkas lisensinya.
+
+### Library frontend
+
+| Paket | Fungsi menurut penerbit | Lisensi paket |
+|---|---|---|
+| [@base-ui/react](https://www.npmjs.com/package/@base-ui/react) | Base UI is a library of headless ('unstyled') React components and low-level hooks. You gain complete control over your app's CSS and accessibility features. | MIT |
+| [@fontsource-variable/lexend](https://www.npmjs.com/package/@fontsource-variable/lexend) | Self-host the Lexend font in a neatly bundled NPM package. | OFL-1.1 |
+| [@hookform/resolvers](https://www.npmjs.com/package/@hookform/resolvers) | React Hook Form validation resolvers: Yup, Joi, Superstruct, Zod, Vest, Class Validator, io-ts, Nope, computed-types, TypeBox, arktype, Typanion, Effect-TS and VineJS | MIT |
+| [@tailwindcss/vite](https://www.npmjs.com/package/@tailwindcss/vite) | A utility-first CSS framework for rapidly building custom user interfaces. | MIT |
+| [@tanstack/devtools-vite](https://www.npmjs.com/package/@tanstack/devtools-vite) | TanStack Vite plugin used to enhance the core devtools with additional functionalities | MIT |
+| [@tanstack/eslint-config](https://www.npmjs.com/package/@tanstack/eslint-config) | Shared ESLint config used by TanStack projects. | MIT |
+| [@tanstack/react-devtools](https://www.npmjs.com/package/@tanstack/react-devtools) | TanStack Devtools is a set of tools for building advanced devtools for your React application. | MIT |
+| [@tanstack/react-query](https://www.npmjs.com/package/@tanstack/react-query) | Hooks for managing, caching and syncing asynchronous and remote data in React | MIT |
+| [@tanstack/react-router](https://www.npmjs.com/package/@tanstack/react-router) | Modern and scalable routing for React applications | MIT |
+| [@tanstack/react-router-devtools](https://www.npmjs.com/package/@tanstack/react-router-devtools) | Modern and scalable routing for React applications | MIT |
+| [@tanstack/react-table](https://www.npmjs.com/package/@tanstack/react-table) | Headless UI for building powerful tables & datagrids for React. | MIT |
+| [@tanstack/router-cli](https://www.npmjs.com/package/@tanstack/router-cli) | Modern and scalable routing for React applications | MIT |
+| [@tanstack/router-plugin](https://www.npmjs.com/package/@tanstack/router-plugin) | Modern and scalable routing for React applications | MIT |
+| [@types/node](https://www.npmjs.com/package/@types/node) | TypeScript definitions for node | MIT |
+| [@types/react](https://www.npmjs.com/package/@types/react) | TypeScript definitions for react | MIT |
+| [@types/react-dom](https://www.npmjs.com/package/@types/react-dom) | TypeScript definitions for react-dom | MIT |
+| [@vitejs/plugin-react](https://www.npmjs.com/package/@vitejs/plugin-react) | The default Vite plugin for React projects | MIT |
+| [axios](https://www.npmjs.com/package/axios) | Promise based HTTP client for the browser and node.js | MIT |
+| [centrifuge](https://www.npmjs.com/package/centrifuge) | JavaScript client SDK for bidirectional communication with Centrifugo and Centrifuge-based server from browser, NodeJS and React Native | MIT |
+| [class-variance-authority](https://www.npmjs.com/package/class-variance-authority) | Class Variance Authority 🧬 | Apache-2.0 |
+| [cn](https://www.npmjs.com/package/cn) | Fast, small, compiled class-name merging for Tailwind CSS. Drop-in replacement for clsx + tailwind-merge. | MIT |
+| [eslint](https://www.npmjs.com/package/eslint) | An AST-based pattern checker for JavaScript. | MIT |
+| [lucide-react](https://www.npmjs.com/package/lucide-react) | A Lucide icon library package for React applications. | ISC |
+| [msw](https://www.npmjs.com/package/msw) | The industry standard for API mocking in JavaScript. | MIT |
+| [openapi-typescript](https://www.npmjs.com/package/openapi-typescript) | Convert OpenAPI 3.0 & 3.1 schemas to TypeScript | MIT |
+| [prettier](https://www.npmjs.com/package/prettier) | Prettier is an opinionated code formatter | MIT |
+| [qrcode.react](https://www.npmjs.com/package/qrcode.react) | React component to generate QR codes | ISC |
+| [react](https://www.npmjs.com/package/react) | React is a JavaScript library for building user interfaces. | MIT |
+| [react-dom](https://www.npmjs.com/package/react-dom) | React package for working with the DOM. | MIT |
+| [react-hook-form](https://www.npmjs.com/package/react-hook-form) | Performant, flexible and extensible forms library for React Hooks | MIT |
+| [recharts](https://www.npmjs.com/package/recharts) | React charts | MIT |
+| [shadcn](https://www.npmjs.com/package/shadcn) | Add components to your apps. | MIT |
+| [sonner](https://www.npmjs.com/package/sonner) | An opinionated toast component for React. | MIT |
+| [tailwindcss](https://www.npmjs.com/package/tailwindcss) | A utility-first CSS framework for rapidly building custom user interfaces. | MIT |
+| [tw-animate-css](https://www.npmjs.com/package/tw-animate-css) | TailwindCSS v4.0 compatible replacement for `tailwindcss-animate`. | MIT |
+| [typescript](https://www.npmjs.com/package/typescript) | TypeScript is a language for application scale JavaScript development | Apache-2.0 |
+| [vite](https://www.npmjs.com/package/vite) | Native-ESM powered web dev build tool | MIT |
+| [vitest](https://www.npmjs.com/package/vitest) | Next generation testing framework powered by Vite | MIT |
+| [zod](https://www.npmjs.com/package/zod) | TypeScript-first schema declaration and validation library with static type inference | MIT |
+
+### Library backend
+
+| Paket | Fungsi menurut penerbit | Lisensi paket |
+|---|---|---|
+| [@aws-sdk/client-s3](https://www.npmjs.com/package/@aws-sdk/client-s3) | AWS SDK for JavaScript S3 Client for Node.js, Browser and React Native | Apache-2.0 |
+| [@aws-sdk/s3-request-presigner](https://www.npmjs.com/package/@aws-sdk/s3-request-presigner) | Dependensi dicoding-capstone-backend | Apache-2.0 |
+| [@getbrevo/brevo](https://www.npmjs.com/package/@getbrevo/brevo) | Brevo SDK for Node.js with TypeScript support. | Lihat lisensi pada distribusi paket |
+| [@nestjs/cli](https://www.npmjs.com/package/@nestjs/cli) | The Nest CLI: create NestJS applications, generate modules, controllers and CRUD resources, and build, run and watch projects and monorepos. | MIT |
+| [@nestjs/common](https://www.npmjs.com/package/@nestjs/common) | Decorators, pipes, exceptions and utilities for NestJS applications: @Controller(), @Injectable(), @Body(), ValidationPipe, HttpException and more. | MIT |
+| [@nestjs/config](https://www.npmjs.com/package/@nestjs/config) | Configuration for NestJS: load .env files and custom configuration, validate it at startup, and read it through an injectable ConfigService. | MIT |
+| [@nestjs/core](https://www.npmjs.com/package/@nestjs/core) | The core of NestJS, a TypeScript framework for Node.js backends: modules, dependency injection and the request pipeline, on Express, Fastify or node:http. | MIT |
+| [@nestjs/jwt](https://www.npmjs.com/package/@nestjs/jwt) | Sign and verify JSON Web Tokens in NestJS with an injectable JwtService, built on jsonwebtoken. | MIT |
+| [@nestjs/mau](https://www.npmjs.com/package/@nestjs/mau) | Nest - modern, fast, powerful node.js web framework (@mau) | MIT |
+| [@nestjs/platform-express](https://www.npmjs.com/package/@nestjs/platform-express) | Run NestJS on Express: the HTTP adapter with Express middleware, file uploads through Multer, static assets and view engines. | MIT |
+| [@nestjs/schedule](https://www.npmjs.com/package/@nestjs/schedule) | Scheduled jobs for NestJS: cron jobs, intervals and timeouts as decorators on provider methods, which can also be created and stopped at runtime. | MIT |
+| [@nestjs/schematics](https://www.npmjs.com/package/@nestjs/schematics) | The generators behind the Nest CLI: scaffold NestJS applications, libraries, modules, controllers, services and CRUD resources. | MIT |
+| [@nestjs/swagger](https://www.npmjs.com/package/@nestjs/swagger) | OpenAPI for NestJS: generate the API document from controllers and decorators, serve Swagger UI, and derive request types with mapped types. | MIT |
+| [@nestjs/testing](https://www.npmjs.com/package/@nestjs/testing) | Testing for NestJS: build a test module, replace providers with mocks, and run end-to-end tests against a real application. | MIT |
+| [@nestjs/throttler](https://www.npmjs.com/package/@nestjs/throttler) | A Rate-Limiting module for NestJS to work on Express, Fastify, Websockets, Socket.IO, and GraphQL, all rolled up into a simple package. | MIT |
+| [@nestjs/typeorm](https://www.npmjs.com/package/@nestjs/typeorm) | TypeORM for NestJS: connections and repositories through dependency injection, entities, transactions and multiple databases. | MIT |
+| [@scalar/nestjs-api-reference](https://www.npmjs.com/package/@scalar/nestjs-api-reference) | NestJS module to serve beautiful, interactive API documentation from OpenAPI/Swagger documents. | MIT |
+| [@types/bcrypt](https://www.npmjs.com/package/@types/bcrypt) | TypeScript definitions for bcrypt | MIT |
+| [@types/cookie-parser](https://www.npmjs.com/package/@types/cookie-parser) | TypeScript definitions for cookie-parser | MIT |
+| [@types/express](https://www.npmjs.com/package/@types/express) | TypeScript definitions for express | MIT |
+| [@types/node](https://www.npmjs.com/package/@types/node) | TypeScript definitions for node | MIT |
+| [@types/pg](https://www.npmjs.com/package/@types/pg) | TypeScript definitions for pg | MIT |
+| [@types/supertest](https://www.npmjs.com/package/@types/supertest) | TypeScript definitions for supertest | MIT |
+| [@vitest/coverage-v8](https://www.npmjs.com/package/@vitest/coverage-v8) | V8 coverage provider for Vitest | MIT |
+| [@zxing/library](https://www.npmjs.com/package/@zxing/library) | TypeScript port of ZXing multi-format 1D/2D barcode image processing library. | Apache-2.0 |
+| [bcrypt](https://www.npmjs.com/package/bcrypt) | A bcrypt library for NodeJS. | MIT |
+| [cookie-parser](https://www.npmjs.com/package/cookie-parser) | Parse HTTP request cookies | MIT |
+| [csrf-csrf](https://www.npmjs.com/package/csrf-csrf) | A utility package to help implement stateless CSRF protection using the signed Double Submit Cookie Pattern in express. | ISC |
+| [file-type](https://www.npmjs.com/package/file-type) | Detect the file type of a file, stream, or data | MIT |
+| [helmet](https://www.npmjs.com/package/helmet) | help secure Express/Connect apps with various HTTP headers | MIT |
+| [nestjs-pino](https://www.npmjs.com/package/nestjs-pino) | Pino logger for NestJS | MIT |
+| [oxlint](https://www.npmjs.com/package/oxlint) | Linter for the JavaScript Oxidation Compiler | MIT |
+| [oxlint-tsgolint](https://www.npmjs.com/package/oxlint-tsgolint) | High-performance type-aware TypeScript linter powered by typescript-go, for use with oxlint. | MIT |
+| [pg](https://www.npmjs.com/package/pg) | PostgreSQL client - pure javascript & libpq with the same API | MIT |
+| [pino](https://www.npmjs.com/package/pino) | super fast, all natural json logger | MIT |
+| [pino-http](https://www.npmjs.com/package/pino-http) | High-speed HTTP logger for Node.js | MIT |
+| [pino-pretty](https://www.npmjs.com/package/pino-pretty) | Prettifier for Pino log lines | MIT |
+| [prettier](https://www.npmjs.com/package/prettier) | Prettier is an opinionated code formatter | MIT |
+| [reflect-metadata](https://www.npmjs.com/package/reflect-metadata) | Polyfill for Metadata Reflection API | Apache-2.0 |
+| [rxjs](https://www.npmjs.com/package/rxjs) | Reactive Extensions for modern JavaScript | Apache-2.0 |
+| [sharp](https://www.npmjs.com/package/sharp) | High performance Node.js image processing, the fastest module to resize JPEG, PNG, WebP, GIF, AVIF and TIFF images | Apache-2.0 |
+| [source-map-support](https://www.npmjs.com/package/source-map-support) | Fixes stack traces for files with source maps | MIT |
+| [supertest](https://www.npmjs.com/package/supertest) | SuperAgent driven library for testing HTTP servers | MIT |
+| [typeorm](https://www.npmjs.com/package/typeorm) | Data-Mapper ORM for TypeScript and ES2023+. Supports MySQL/MariaDB, PostgreSQL, MS SQL Server, Oracle, SAP HANA, SQLite, MongoDB databases. | MIT |
+| [typescript](https://www.npmjs.com/package/typescript) | TypeScript is a language for application scale JavaScript development | Apache-2.0 |
+| [vitest](https://www.npmjs.com/package/vitest) | Next generation testing framework powered by Vite | MIT |
+| [zod](https://www.npmjs.com/package/zod) | TypeScript-first schema declaration and validation library with static type inference | MIT |
+
+### Library Python untuk AI dan analisis data
+
+| Library | Fungsi | Ketentuan |
+|---|---|---|
+| [alembic](https://pypi.org/project/alembic/) | A database migration tool for SQLAlchemy. | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [asyncpg](https://pypi.org/project/asyncpg/) | An asyncio PostgreSQL driver | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [boto3](https://pypi.org/project/boto3/) | The AWS SDK for Python (Boto3) | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [fastapi](https://pypi.org/project/fastapi/) | FastAPI framework, high performance, easy to learn, fast to code, ready for production | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [httpx](https://pypi.org/project/httpx/) | The next generation HTTP client. | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [joblib](https://pypi.org/project/joblib/) | Lightweight pipelining with Python functions | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [jupyter](https://pypi.org/project/jupyter/) | Menjalankan notebook | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [matplotlib](https://pypi.org/project/matplotlib/) | Visualisasi hasil | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [numpy](https://pypi.org/project/numpy/) | Fundamental package for array computing in Python | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [openai](https://pypi.org/project/openai/) | The official Python library for the openai API | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [openpyxl](https://pypi.org/project/openpyxl/) | Baca dan tulis Excel | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pandas](https://pypi.org/project/pandas/) | Pengolahan tabel | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pydantic](https://pypi.org/project/pydantic/) | Data validation using Python type hints | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pydantic-settings](https://pypi.org/project/pydantic-settings/) | Settings management using Pydantic | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pyjwt](https://pypi.org/project/pyjwt/) | JSON Web Token implementation in Python | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pytest](https://pypi.org/project/pytest/) | pytest: simple powerful testing with Python | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pytest-asyncio](https://pypi.org/project/pytest-asyncio/) | Pytest support for asyncio | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [pyyaml](https://pypi.org/project/pyyaml/) | YAML parser and emitter for Python | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [ruff](https://pypi.org/project/ruff/) | An extremely fast Python linter and code formatter, written in Rust. | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [scikit-learn](https://pypi.org/project/scikit-learn/) | A set of python modules for machine learning and data mining | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [scipy](https://pypi.org/project/scipy/) | Fundamental algorithms for scientific computing in Python | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [seaborn](https://pypi.org/project/seaborn/) | Visualisasi statistik | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [sqlalchemy](https://pypi.org/project/sqlalchemy/) | Database Abstraction Library | Lisensi distribusi pada halaman paket dan berkas LICENSE. |
+| [uvicorn](https://pypi.org/project/uvicorn/) | The lightning-fast ASGI server. | Lisensi distribusi pada halaman paket dan berkas LICENSE. |

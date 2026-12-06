@@ -11,11 +11,11 @@ Pemilik dapat membaca ulasan dan memeriksa hasil analisis sentimen. Admin juga d
 
 ### Catatan satu pengguna
 
-Status: menunggu satu percobaan pengguna. Anggota tim boleh menjadi penguji internal. Isi segera setelah mencoba, dengan kata-kata penguji sendiri. Hindari menyalin isi ulasan atau identitas pelanggan.
+Satu penguji internal dari tim DS melaporkan hasil setelah mengikuti panduan.
 
 | Tanggal dan inisial | Peran penguji / peran akun | Perangkat dan lingkungan | Tugas terakhir yang berhasil | Bagian membingungkan atau bantuan yang diperlukan | Perbaikan panduan / hasil uji ulang |
 | --- | --- | --- | --- | --- | --- |
-| — | — | — | — | — | — |
+| Dilaporkan 6 Desember 2026 | Anggota DS. Peran akun tidak dicatat. | Laptop MSI GF63 Thin. Browser dan lingkungan tidak dicatat. | Menurut penguji, berhasil mengikuti panduan sampai akhir ulasan. Label yang dibaca tidak dicatat. | “Menurut saya tidak ada langkah yang membingungkan.” | Penguji tidak mengusulkan perubahan. |
 
 ## Bukti teknis kegagalan dan pemulihan, 6 Desember 2026
 
