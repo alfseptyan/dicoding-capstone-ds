@@ -1,5 +1,7 @@
 # Modul Data Science — Banyu Bening Resto (`dicoding-capstone-ds`)
 
+[Panduan dashboard ulasan, catatan uji pengguna, dan bukti pemulihan layanan sentimen](docs/uji-pengguna-dan-pemulihan-sentimen.md)
+
 Repositori ini merupakan artefak lengkap **Data Science (DS)** untuk proyek Capstone **Tumbass SaaS Operasional Restoran (Studi Kasus Mitra UMKM: Banyu Bening Resto, Salatiga)**. Repositori ini mendokumentasikan seluruh tahapan dari identifikasi masalah UMKM, perumusan pertanyaan bisnis, *data wrangling*, analisis eksploratif (EDA), *feature engineering*, pencegahan *data leakage*, hingga evaluasi komparasi multi-model (*Forecasting* & *Sentiment Classification*) dan integrasinya dengan tim **Full-Stack** serta **Gen AI Engineer**.
 
 ---
