@@ -81,7 +81,7 @@ Setelah pembersihan, skrip menjalankan *automated assertions* (`assert`):
 | :--- | :--- | :--- |
 | **BQ-1 & BQ-2:** Pola Transaksi, Kanal, & Profitabilitas Menu | • Rata-rata terdapat **11,0 order `paid` per hari** (total 2.017 order `paid` dan 5.000 baris item selama 184 hari).<br>• Kanal pemesanan didominasi **QR Mandiri (~79%)** dibanding POS Kasir (~21%), dengan pembayaran digital **QRIS (~61%)** mengungguli Tunai (~39%).<br>• Rata-rata margin laba kotor katalog mencapai **~64%** (HPP rata-rata ~36%). | **1.** Mempertahankan QR Ordering + AI Chatbot di seluruh 18 meja makan untuk memangkas antrean kasir pada puncak akhir pekan.<br>**2.** Memanfaatkan fitur *rekomendasi tambahan (upselling)* pada Chatbot AI untuk menawarkan minuman/snack bermargin tinggi sebelum pelanggan checkout. |
 | **BQ-3:** Segmentasi 106 Bahan Baku Gudang | Dari 106 bahan baku pada matriks 184 hari:<br>• **40 bahan `rutin`** (hari nol $\le 40\%$)<br>• **47 bahan `jarang`** (hari nol $40\%–90\%$)<br>• **10 bahan `sangat_jarang`** (hari nol $>90\%$)<br>• **9 bahan `tanpa_riwayat`** (kemasan/item belum pernah terpakai). | **1.** Terapkan peramalan ML mingguan untuk **87 bahan `rutin` & `jarang`**.<br>**2.** Untuk **19 bahan `sangat_jarang` & `tanpa_riwayat`**, jangan gunakan model regresi harian; gunakan kebijakan *Reorder Point* berbasis ambang `minimum_stock` dan pantau peringatan **Kedaluwarsa H-7 (FEFO)** di Dashboard Owner. |
-| **BQ-4:** Akurasi Forecasting & Saran Belanja Bahan | Prediksi harian per bahan memiliki variasi tinggi, namun ketika diagregasikan ke **kebutuhan mingguan (7 hari)**, galat WAPE turun drastis menjadi **26,6%** (Random Forest) dengan cakupan tingkat layanan (*out-of-sample service coverage*) mencapai **96,1%** (melampaui target 95%). | Gunakan angka **Forecast 7 Hari + Kuantil Safety Stock** setiap awal pekan untuk menyusun daftar belanja PO (*Purchase Order*), di mana estimasi belanja penuh untuk 106 bahan adalah sekitar **Rp 2.256.235 / minggu** (dikurangi saldo stok valid FEFO di gudang). |
+| **BQ-4: Prediksi kebutuhan bahan** | WAPE mingguan Random Forest 49,45% pada dua periode uji sintetis. | Bandingkan prediksi dengan stok layak pakai dan umur simpan sebelum menetapkan jumlah pembelian. |
 | **BQ-5:** Evaluasi Sentimen Ulasan Pelanggan | Model sederhana berbasis kata tanpa negasi (M1/M2) mengalami penurunan akurasi tajam pada kalimat negasi (*"tidak mengecewakan"*) dan kalimat kontras. Model hibrida **M6 (Leksikon Negasi + TF-IDF Penanda Negasi + Logistic Regression)** memberikan F1 tertinggi dan skor kalibrasi terbaik. | Gunakan pipeline **M6** untuk memfilter ulasan pelanggan secara otomatis: ulasan yang terdeteksi `negative` dengan skor keyakinan tinggi langsung diprioritaskan untuk evaluasi kualitas rasa dan kecepatan penyajian dapur. |
 
 ---
@@ -108,19 +108,25 @@ Setelah pembersihan, skrip menjalankan *automated assertions* (`assert`):
 
 ## 6. Hasil Komparasi Model & Pemilihan Model Terbaik
 
-### 6.1 Komparasi Model Forecasting Pemakaian Bahan (Colab: `1O-5imMbm7PjD5dQv-HYX0rWPMyBi3cbZ`)
-Dievaluasi pada **8 Model Machine Learning** (`Ridge`, `Lasso`, `Random Forest`, `Extra Trees`, `LightGBM L2`, `LightGBM Tweedie`, `XGBoost`, `CatBoost`) dan **5 Baseline Statistik** (`seasonal_naive`, `dow_mean_4w`, `rolling_mean_28d`, `pooled_dow`, `roll28_dow`):
+### 6.1 Forecast pemakaian bahan selama tujuh hari
 
-| Peringkat / Kelompok | Nama Model | Konfigurasi Terbaik | Val nMAE (`A_sep`) | WAPE Mingguan (Rata-rata 2 Lipatan) $\downarrow$ | Bias Mingguan (%) | Status Keputusan |
-| :---: | :--- | :--- | :---: | :---: | :---: | :--- |
-| **1 (ML Winner)** | **Random Forest Regressor** | `max_depth=6, min_samples_leaf=20` | 1,0636 | **0,266 (26,6%)** | **+0,3%** | **Terpilih untuk Model ML (`model_forecast.joblib`)** |
-| **2 (Baseline Terbaik)** | **Pooled Day-of-Week (`pooled_dow`)** | `exp_mean * dow_factor` | — | **0,268 (26,8%)** | -2,6% | **Baseline Pembanding Utama (Sangat Kompetitif)** |
-| **3** | **LightGBM Tweedie Regressor** | `Tweedie variance power` (Cocok data *zero-inflated*) | **0,9170** | ~0,271 | -1,4% | Terbaik pada nMAE harian bahan *sparse* |
-| **4** | **Extra Trees Regressor** | Tuned Grid | 1,0335 | ~0,274 | +0,8% | Kandidat Ensemble Pohon |
-| **5** | **LightGBM L2 / XGBoost / CatBoost** | Tuned Grid | 1,0279 | ~0,278 | +1,2% | Kandidat Gradient Boosting |
-| **6** | **Lasso / Ridge Regression** | Regularized Linear | 1,0469 / 1,0859 | ~0,285 | +2,1% | Kandidat Linear |
+**Random Forest mencatat WAPE mingguan 49,45%** pada data sintetis. Selisih terhadap baseline terbaik, pooled_dow (50,92%), sebesar 1,47 poin persentase. WAPE mengukur galat. Nilai lebih rendah lebih baik. Hasil per periode berikut dihitung sebelum pembulatan.
 
-* **Validasi Aturan Saran Stok (*Out-of-Sample Backtest*):** Menggunakan kuantil residu dari Lipatan A (September) untuk menetapkan *Safety Stock* pada Lipatan B (Oktober) menghasilkan **Cakupan Layanan Aktual 96,1%** (target 95,0%).
+| Model | September 2026 | Oktober 2026 | Rata-rata |
+|---|---:|---:|---:|
+| random_forest | 44,22% | 54,68% | 49,45% |
+| lasso | 43,41% | 56,62% | 50,02% |
+| extra_trees | 42,16% | 58,72% | 50,44% |
+| ridge | 44,99% | 56,66% | 50,82% |
+| pooled_dow | 46,46% | 55,38% | 50,92% |
+| roll28_dow | 45,52% | 61,03% | 53,27% |
+| rolling_mean_28d | 45,61% | 61,19% | 53,40% |
+| dow_mean_4w | 46,27% | 62,21% | 54,24% |
+| seasonal_naive | 61,54% | 74,21% | 67,87% |
+
+[Evaluasi per lipatan](models/evaluasi_semua_lipatan.csv) dan [ringkasan model](models/ringkasan_rata_rata_lipatan.csv) dihasilkan oleh [skrip ekspor](scripts/train_and_export_models.py). Skrip menjumlahkan pemakaian per bahan untuk minggu lengkap, membagi jumlah galat absolut dengan jumlah aktual pada setiap lipatan, lalu merata-ratakan dua WAPE dengan bobot sama. Perhitungan historis menggabungkan angka dari beberapa satuan. Untuk keputusan belanja, periksa hasil per bahan dan satuan.
+
+Notebook eksplorasi memakai item pesanan dari Excel. Pipeline ekspor membentuk ulang item pesanan sehingga hasil kedua percobaan berbeda. Laporan proyek mengacu pada ekspor CSV. [Monitoring operasional](docs/monitoring-forecast.md) memisahkan satuan dan menggunakan prediksi yang diarsipkan sebelum periode target. Evaluasi operasional memerlukan data restoran yang sudah lengkap.
 
 ### 6.2 Komparasi 7 Metode Klasifikasi Sentimen (Colab: `1RhBkU_zi4LnmMyFvKq1zBBC-y0Kh_bO_`)
 Diuji pada **2 Skema Pelatihan** (*Skema A: Korpus Sintetis 4.000 kalimat* vs *Skema B: Sintetis + Review Berlabel Rating*) terhadap **100 Komentar Uji Tulisan Tangan (Normal & Sulit/Negasi)**:

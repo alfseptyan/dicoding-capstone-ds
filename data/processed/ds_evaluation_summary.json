@@ -40,43 +40,64 @@
   },
   "model_evaluations": {
     "forecasting_ingredient_demand": {
-      "protocol": "Nested Two-Fold Time-Series Split (Fold A: Sep 2026, Fold B: Oct 2026) — Zero Future Leakage",
-      "features_count": 34,
+      "protocol": "Mean weekly WAPE across A_sep and B_okt on synthetic data",
+      "source": "models/ringkasan_rata_rata_lipatan.csv",
       "models_compared": [
         {
-          "model": "Random Forest Regressor (Tuned)",
-          "weekly_wape": 0.266,
-          "weekly_bias_pct": 0.3,
+          "model": "random_forest",
+          "weekly_wape": 0.49447654390547313,
+          "weekly_bias_pct": 4.018870060494522,
           "selected": true
         },
         {
-          "model": "Pooled Day-of-Week Baseline",
-          "weekly_wape": 0.268,
-          "weekly_bias_pct": -2.6,
+          "model": "lasso",
+          "weekly_wape": 0.5001685626053793,
+          "weekly_bias_pct": -6.825280061235605,
           "selected": false
         },
         {
-          "model": "LightGBM Tweedie (Tuned)",
-          "val_nmae": 0.917,
+          "model": "extra_trees",
+          "weekly_wape": 0.5044171006591815,
+          "weekly_bias_pct": 1.752866424611807,
           "selected": false
         },
         {
-          "model": "Extra Trees Regressor (Tuned)",
-          "val_nmae": 1.033,
+          "model": "ridge",
+          "weekly_wape": 0.5082266374049995,
+          "weekly_bias_pct": -7.630116714523563,
           "selected": false
         },
         {
-          "model": "Lasso Regression (Tuned)",
-          "val_nmae": 1.047,
+          "model": "pooled_dow",
+          "weekly_wape": 0.5092041739240564,
+          "weekly_bias_pct": 6.426635186202258,
           "selected": false
         },
         {
-          "model": "Ridge Regression (Tuned)",
-          "val_nmae": 1.086,
+          "model": "roll28_dow",
+          "weekly_wape": 0.53272283405128,
+          "weekly_bias_pct": -4.487855624624737,
+          "selected": false
+        },
+        {
+          "model": "rolling_mean_28d",
+          "weekly_wape": 0.5339878855014087,
+          "weekly_bias_pct": -4.241438786432965,
+          "selected": false
+        },
+        {
+          "model": "dow_mean_4w",
+          "weekly_wape": 0.5424255339430867,
+          "weekly_bias_pct": -2.7519301428681135,
+          "selected": false
+        },
+        {
+          "model": "seasonal_naive",
+          "weekly_wape": 0.6787314695505537,
+          "weekly_bias_pct": -0.8798347204937631,
           "selected": false
         }
-      ],
-      "restock_coverage_out_of_sample": 0.961
+      ]
     },
     "sentiment_classification": {
       "protocol": "100 Hand-Written Independent Test Set (Normal & Hard Negation/Contrast) + 5-Fold Out-of-Fold CV on 2,000 Reviews",

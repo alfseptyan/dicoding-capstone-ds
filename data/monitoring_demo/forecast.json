@@ -1,0 +1,44 @@
+{
+  "source": "contoh",
+  "tenant": "DEMO",
+  "captured_at": "2026-11-01T22:00:00+07:00",
+  "forecast": {
+    "modelVersion": "demo-v1",
+    "dates": [
+      "2026-11-02",
+      "2026-11-03",
+      "2026-11-04",
+      "2026-11-05",
+      "2026-11-06",
+      "2026-11-07",
+      "2026-11-08"
+    ],
+    "items": [
+      {
+        "id": "BERAS",
+        "unit": "gram",
+        "weeklyTotal": 770
+      },
+      {
+        "id": "AYAM",
+        "unit": "gram",
+        "weeklyTotal": 630
+      },
+      {
+        "id": "SUSU",
+        "unit": "milliliter",
+        "weeklyTotal": 630
+      },
+      {
+        "id": "BOTOL",
+        "unit": "piece",
+        "weeklyTotal": 3
+      },
+      {
+        "id": "TEH",
+        "unit": "gram",
+        "weeklyTotal": 100
+      }
+    ]
+  }
+}

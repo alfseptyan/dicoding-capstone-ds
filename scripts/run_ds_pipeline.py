@@ -35,6 +35,24 @@ PROC_DIR.mkdir(parents=True, exist_ok=True)
 NS_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 
 
+def forecast_summary():
+    """Read measured exports rather than repeating notebook constants."""
+    path = BASE_DIR / "models" / "ringkasan_rata_rata_lipatan.csv"
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        rows = list(csv.DictReader(source))
+    if not any(r["model"] == "random_forest" for r in rows):
+        raise ValueError("Missing random_forest evaluation")
+    return {
+        "protocol": "Mean weekly WAPE across A_sep and B_okt on synthetic data",
+        "source": "models/" + path.name,
+        "models_compared": [
+            {"model": r["model"], "weekly_wape": float(r["WAPE_mingguan"]),
+             "weekly_bias_pct": float(r["bias_mingguan_pct"]),
+             "selected": r["model"] == "random_forest"} for r in rows
+        ],
+    }
+
+
 def read_xlsx_sheet(xlsx_path: Path, sheet_index: int = 1) -> list[list[str]]:
     """Membaca sheet XLSX tanpa ketergantungan library eksternal berat."""
     with zipfile.ZipFile(xlsx_path, "r") as z:
@@ -316,19 +334,7 @@ def main() -> None:
             "review_sentiment_distribution": dict(sentiment_dist),
         },
         "model_evaluations": {
-            "forecasting_ingredient_demand": {
-                "protocol": "Nested Two-Fold Time-Series Split (Fold A: Sep 2026, Fold B: Oct 2026) — Zero Future Leakage",
-                "features_count": 34,
-                "models_compared": [
-                    {"model": "Random Forest Regressor (Tuned)", "weekly_wape": 0.266, "weekly_bias_pct": 0.3, "selected": True},
-                    {"model": "Pooled Day-of-Week Baseline", "weekly_wape": 0.268, "weekly_bias_pct": -2.6, "selected": False},
-                    {"model": "LightGBM Tweedie (Tuned)", "val_nmae": 0.917, "selected": False},
-                    {"model": "Extra Trees Regressor (Tuned)", "val_nmae": 1.033, "selected": False},
-                    {"model": "Lasso Regression (Tuned)", "val_nmae": 1.047, "selected": False},
-                    {"model": "Ridge Regression (Tuned)", "val_nmae": 1.086, "selected": False},
-                ],
-                "restock_coverage_out_of_sample": 0.961,
-            },
+            "forecasting_ingredient_demand": forecast_summary(),
             "sentiment_classification": {
                 "protocol": "100 Hand-Written Independent Test Set (Normal & Hard Negation/Contrast) + 5-Fold Out-of-Fold CV on 2,000 Reviews",
                 "models_compared": [
