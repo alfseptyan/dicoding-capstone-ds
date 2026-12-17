@@ -1,5 +1,7 @@
 # Modul Data Science — Banyu Bening Resto (`dicoding-capstone-ds`)
 
+[Evaluasi lima modul AI dan panduan demo Banyu Bening](docs/evaluasi-ai-dan-demo.md)
+
 [Panduan dashboard ulasan, catatan uji pengguna, dan bukti pemulihan layanan sentimen](docs/uji-pengguna-dan-pemulihan-sentimen.md)
 
 Repositori ini merupakan artefak lengkap **Data Science (DS)** untuk proyek Capstone **Tumbass SaaS Operasional Restoran (Studi Kasus Mitra UMKM: Banyu Bening Resto, Salatiga)**. Repositori ini mendokumentasikan seluruh tahapan dari identifikasi masalah UMKM, perumusan pertanyaan bisnis, *data wrangling*, analisis eksploratif (EDA), *feature engineering*, pencegahan *data leakage*, hingga evaluasi komparasi multi-model (*Forecasting* & *Sentiment Classification*) dan integrasinya dengan tim **Full-Stack** serta **Gen AI Engineer**.
@@ -142,29 +144,29 @@ Diuji pada **2 Skema Pelatihan** (*Skema A: Korpus Sintetis 4.000 kalimat* vs *S
 | **M6** | **Hibrida: Leksikon-Negasi + TF-IDF(`negtag`) + Logistic Regression** | Gabungan `FunctionTransformer(negcol)` + `lexfeat` + `LogisticRegression(C=4, balanced)` | **Terbaik (F1 = 0,950)** | **Terbaik (F1 Sulit = 0,950 & Brier = 0,049)** | **Model Final Terpilih (`model_sentiment_m6.joblib`)** |
 
 ### 6.3 Komparasi 3 Metode Modul B: Rekomendasi Menu Item-to-Item (`05_menu_recommender_and_intent_classification.ipynb`)
-Dievaluasi menggunakan *Order-Level Chronological Split* (80% Train = 1.613 order `2026-05-01..2026-09-26` : 20% Test = 404 order `2026-09-26..2026-10-31`, diuji pada 383 keranjang multi-item dengan menyembunyikan item pendamping untuk ditebak dari item utama):
+[Ekspor evaluasi tiga metode](models/evaluasi_recommender_3_metode.csv) mencakup 378 keranjang uji multi-item dari transaksi sintetis. Model menerima satu item dan memprediksi menu pendamping. HitRate@3 menghitung proporsi keranjang dengan setidaknya satu pendamping yang cocok di tiga teratas.
 
 | Kode | Metode Recommender | Precision@3 $\uparrow$ | Recall@3 $\uparrow$ | HitRate@3 $\uparrow$ | Precision@5 $\uparrow$ | Recall@5 $\uparrow$ | Catalog Coverage $\uparrow$ | Keputusan |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
-| **M1** | **Global Best-Sellers (Popularity Baseline)** | 0,0583 | 0,0992 | 17,49% | 0,0580 | 0,1684 | 3,05% | Digunakan khusus sebagai *fallback cold-start* saat keranjang kosong. |
-| **M2** | **Association Rules (FP-Growth Confidence-Lift)** | 0,1889 | 0,3407 | 49,09% | 0,1415 | 0,4217 | 55,33% | Akurat pada pasangan populer, namun cakupan katalog terbatas (55,3%). |
-| **M3** | **Item-to-Item Co-occurrence (Cosine + Lift + Cross-Category)** | **0,2254** | **0,3990** | **57,96%** | **0,1713** | **0,5039** | **96,45%** | **Model Terpilih (`model_recommender_item_to_item.joblib`)** — meningkatkan HitRate@3 lebih dari 3x lipat atas baseline dan mencakup 96,5% katalog menu. |
+| **M1** | **Global Best-Sellers (Popularity Baseline)** | 0,0582 | 0,0992 | 17,46% | 0,0444 | 0,1265 | 3,05% | Digunakan khusus sebagai *fallback cold-start* saat keranjang kosong. |
+| **M2** | **Association Rules (FP-Growth Confidence-Lift)** | 0,1887 | 0,3408 | 49,21% | 0,1418 | 0,4153 | 55,33% | Akurat pada pasangan populer, namun cakupan katalog terbatas (55,3%). |
+| **M3** | **Item-to-Item Co-occurrence (Cosine + Lift + Cross-Category)** | **0,2249** | **0,3990** | **57,94%** | **0,1762** | **0,5137** | **96,45%** | **Model Terpilih (`model_recommender_item_to_item.joblib`)** — meningkatkan HitRate@3 lebih dari 3x lipat atas baseline dan mencakup 96,5% katalog menu. |
 
 ### 6.4 Komparasi 4 Metode Modul D: Klasifikasi Intent Router Chatbot (`05_menu_recommender_and_intent_classification.ipynb`)
 Dievaluasi pada **546 kalimat unik** setelah pembersihan & penghapusan 448 duplikat dari 994 kalimat mentah, dibagi menggunakan *Stratified Train/Test Split* 80/20 (436 Train : 110 Test, `overlap = 0`) untuk 5 kelas intent (`pemesanan`, `tanya_menu`, `info_resto`, `keluhan`, `lainnya`):
 
 | Kode | Metode Klasifikasi Teks | 5-Fold CV Macro-F1 $\uparrow$ | Test Accuracy $\uparrow$ | Test Macro Precision $\uparrow$ | Test Macro Recall $\uparrow$ | Test Macro-F1 $\uparrow$ | Keputusan |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **M1** | Word TF-IDF `(1,2)` + Multinomial Naive Bayes (`alpha=0.5`) | 0,9830 | 0,9818 | 0,9855 | 0,9788 | 0,9815 | Baseline Probabilistik Cepat |
-| **M2** | Word TF-IDF `(1,2)` + Logistic Regression (`balanced`) | 0,9918 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | Kandidat Linear Ringan |
-| **M3** | Word TF-IDF `(1,2)` + Calibrated LinearSVM | 0,9918 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | Kandidat Margin Maksimum |
-| **M4** | **Hybrid Word `(1,2)` + Char-WB `(3,5)` TF-IDF + Logistic Regression** | **0,9889** | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **Model Terpilih (`model_intent_classifier.joblib`)** — paling tahan terhadap variasi *typo*/salah ketik pelanggan berkat fitur *character n-gram*. |
+| **M1** | Word TF-IDF `(1,2)` + Multinomial Naive Bayes (`alpha=0.5`) | 0,9829 | 0,9818 | 0,9845 | 0,9777 | 0,9806 | Baseline Probabilistik Cepat |
+| **M2** | Word TF-IDF `(1,2)` + Logistic Regression (`balanced`) | 0,9917 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | Kandidat Linear Ringan |
+| **M3** | Word TF-IDF `(1,2)` + Calibrated LinearSVM | 0,9917 | 1,0000 | 1,0000 | 1,0000 | 1,0000 | Kandidat Margin Maksimum |
+| **M4** | **Hybrid Word `(1,2)` + Char-WB `(3,5)` TF-IDF + Logistic Regression** | **0,9891** | **1,0000** | **1,0000** | **1,0000** | **1,0000** | **Model Terpilih (`model_intent_classifier.joblib`)** — paling tahan terhadap variasi *typo*/salah ketik pelanggan berkat fitur *character n-gram*. |
 
 ---
 
 ## 7. Penjelasan Keterbatasan Model & Data (*Limitations*)
 
-1. **Keterbatasan Data Sintetis & Horizon 6 Bulan:** Karena data transaksi (`2026-05-01` s.d. `2026-10-31`, 2.017 order `paid`) dan ulasan (`reviews_v2.xlsx`, 2.000 review) merupakan data sintetis terkontrol, keunggulan tipis `Random Forest` atas baseline `pooled_dow` (+0,001 WAPE) belum membuktikan superioritas di operasional nyata. Model baseline `pooled_dow` sangat direkomendasikan sebagai *fallback* produksi yang ringan dan mudah dirawat.
+1. **Keterbatasan Data Sintetis & Horizon 6 Bulan:** Karena data transaksi (`2026-05-01` s.d. `2026-10-31`, 2.017 order `paid`) dan ulasan (`reviews_v2.xlsx`, 2.000 review) merupakan data sintetis terkontrol, keunggulan tipis `Random Forest` atas baseline `pooled_dow` (WAPE mingguan lebih rendah 1,47 poin persentase) belum membuktikan superioritas di operasional nyata. Model baseline `pooled_dow` sangat direkomendasikan sebagai *fallback* produksi yang ringan dan mudah dirawat.
 2. **Bahan Baku Sangat Jarang & Tanpa Riwayat:** Sebanyak 19 bahan baku (10 `sangat_jarang` + 9 `tanpa_riwayat` seperti kemasan takeaway) tidak dapat diramal dengan akurat menggunakan regresi deret waktu dan harus dikelola menggunakan ambang `minimum_stock` statis.
 3. **Asumsi Tingkat Layanan & Kepatuhan BOM:** Perhitungan saran stok mengasumsikan takaran resep BOM dipatuhi 100% oleh dapur tanpa pencatatan *waste* historis; penyimpangan fisik wajib dikoreksi berkala melalui fitur **Stock Opname** di aplikasi Tumbass.
 
